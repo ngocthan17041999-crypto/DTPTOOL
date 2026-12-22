@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AcadTarget Condition="'$(AcadTarget)'==''">2025</AcadTarget>
+    <TargetFramework Condition="'$(AcadTarget)'=='2021'">net48</TargetFramework>
+    <TargetFramework Condition="'$(AcadTarget)'=='2025'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(AcadTarget)'=='2027'">net10.0-windows</TargetFramework>
+    <AcadPackage Condition="'$(AcadTarget)'=='2021'">24.0.0</AcadPackage>
+    <AcadPackage Condition="'$(AcadTarget)'=='2025'">25.0.1</AcadPackage>
+    <AcadPackage Condition="'$(AcadTarget)'=='2027'">26.0.0</AcadPackage>
+    <DefineConstants>$(DefineConstants);ACAD$(AcadTarget)</DefineConstants>
+    <AssemblyName>DTPTool</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Online (GitHub Actions): lay thu vien AutoCAD tu NuGet -->
+    <PackageReference Condition="'$(AcadDir)'==''" Include="AutoCAD.NET" Version="$(AcadPackage)" ExcludeAssets="runtime" />
+    <!-- Nhung san LISP (+ thu vien block neu co) vao trong DLL, de file cai dat chi can chep 1 DLL -->
+    <EmbeddedResource Include="..\lisp\*.lsp;..\lisp\*.dwg" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Offline: tham chieu thang DLL trong thu muc cai AutoCAD (bo qua NuGet) -->
+  <ItemGroup Condition="'$(AcadDir)'!=''">
+    <Reference Include="AcMgd;AcCoreMgd;AcDbMgd;AcWindows;AdWindows">
+      <HintPath>$(AcadDir)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Lam roi ma sau khi build (Obfuscar) de khong lo ma nguon khi mo DLL bang cong cu dich nguoc -->
+  <Target Name="Obfuscate" AfterTargets="Build" Condition="'$(Obfuscate)'=='true'">
+    <Exec Command="dotnet tool run obfuscar.console $(MSBuildProjectDirectory)\..\obfuscar.xml" ContinueOnError="true" />
+  </Target>
+</Project>

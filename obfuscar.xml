@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Obfuscar>
+  <Var name="InPath" value="out" />
+  <Var name="OutPath" value="out\obf" />
+  <Var name="KeepPublicApi" value="false" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="OptimizeMethods" value="true" />
+  <Var name="SuppressIldasm" value="true" />
+  <!-- Giu nguyen ten lenh CAD doc duoc (DTPTOOL, DTPGO...) va kieu Plugin de AutoCAD nap qua reflection -->
+  <Module file="$(InPath)\DTPTool.dll">
+    <SkipAttribute name="Autodesk.AutoCAD.Runtime.CommandMethodAttribute" />
+    <SkipType name="PC_All_UI.Plugin" />
+  </Module>
+</Obfuscar>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>DTPTool-Setup</AssemblyName>
+    <RootNamespace>DTPTool.Setup</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <!-- Dong goi thanh 1 file .exe duy nhat, mang theo san .NET runtime (nguoi dung khong can cai .NET) -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- payload/ duoc build.bat hoac GitHub Actions nap vao TRUOC khi build file nay:
+         R24.dll / R25.dll / R26.dll (ban DLL plugin da lam roi ma, ung voi tung doi AutoCAD co) + *.lsp (+ *.dwg neu co) -->
+    <EmbeddedResource Include="payload\*.dll;payload\*.lsp;payload\*.dwg" LogicalName="%(Filename)%(Extension)" Condition="Exists('payload')" />
+  </ItemGroup>
+</Project>
